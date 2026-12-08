@@ -4,6 +4,27 @@ const QUIZZES = [
   {
     day: 1, date: "2026-12-09", theme: "Linux基礎：プロセスとメモリ",
     intro: "障害対応の第一歩は「いま何が起きているか」をOSの言葉で読むこと。プロセスは実行中のプログラム、メモリはその作業机。topやpsで見る数字の意味が分かると、CPU不足なのかメモリ不足なのか、推測ではなく観測で切り分けられる。",
+    diagram: `<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="プロセス状態遷移とメモリ配置" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<text x="170" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">プロセスの状態遷移</text>
+<rect x="110" y="44" width="120" height="44" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="170" y="64" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">実行中 R</text><text x="170" y="80" fill="#a1a1aa" font-size="11" text-anchor="middle">CPUを使っている</text>
+<rect x="110" y="128" width="120" height="44" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="170" y="148" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">実行可能 R</text><text x="170" y="164" fill="#a1a1aa" font-size="11" text-anchor="middle">CPUの空き待ち</text>
+<rect x="10" y="216" width="110" height="44" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="65" y="236" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">スリープ S</text><text x="65" y="252" fill="#a1a1aa" font-size="11" text-anchor="middle">イベント待ち</text>
+<rect x="140" y="216" width="110" height="44" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="195" y="236" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">ディスク待ち D</text><text x="195" y="252" fill="#a1a1aa" font-size="11" text-anchor="middle">I/O完了待ち</text>
+<rect x="270" y="216" width="90" height="44" fill="#2a1215" stroke="#e5484d" rx="8"/><text x="315" y="236" fill="#e5484d" font-size="13" font-weight="700" text-anchor="middle">ゾンビ Z</text><text x="315" y="252" fill="#a1a1aa" font-size="11" text-anchor="middle">終了・未回収</text>
+<path d="M170,88 L170,124" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M140,172 C110,190 90,200 75,212" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M185,172 C195,190 195,200 195,212" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M230,150 C290,170 310,190 313,212" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<text x="500" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">メモリの見え方（free）</text>
+<rect x="400" y="44" width="200" height="34" fill="#1d1d21" stroke="#2a2a2e"/><text x="500" y="66" fill="#a1a1aa" font-size="11" text-anchor="middle">カーネル / アプリ使用中</text>
+<rect x="400" y="78" width="200" height="34" fill="#233026" stroke="#46a758"/><text x="500" y="100" fill="#46a758" font-size="11" text-anchor="middle">ページキャッシュ（必要なら解放）</text>
+<rect x="400" y="112" width="200" height="34" fill="#1d1d21" stroke="#2a2a2e"/><text x="500" y="134" fill="#a1a1aa" font-size="11" text-anchor="middle">空き（free）ほぼ 0 でも慌てない</text>
+<path d="M400,180 L600,180" stroke="#e5484d" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="500" y="204" fill="#e5484d" font-size="12" font-weight="700" text-anchor="middle">見るべきは available（利用可能量）</text>
+<text x="500" y="226" fill="#a1a1aa" font-size="11" text-anchor="middle">available が枯渇して初めて本当のメモリ不足</text>
+<text x="500" y="246" fill="#a1a1aa" font-size="11" text-anchor="middle">枯渇すると OOM Killer が oom_score の</text>
+<text x="500" y="262" fill="#a1a1aa" font-size="11" text-anchor="middle">高いプロセスから強制終了する</text>
+</svg>`,
     questions: [
       { q: "load average が「8.0」のサーバ（CPU 4コア）について正しいのは？",
         choices: ["CPU使用率が800%になっている", "実行待ち・IO待ちのタスクが平均8個あり、4コアに対して過負荷の兆候", "メモリを8GB使っている", "プロセスが8個だけ動いている"],
@@ -25,6 +46,24 @@ const QUIZZES = [
   {
     day: 2, date: "2026-12-10", theme: "ネットワーク基礎：DNSとTCP",
     intro: "「サービスに繋がらない」の多くはアプリではなく名前解決か接続の問題。DNSがどう引かれ、TCP接続がどう始まるかを知ると、curlのエラー文から原因の層を特定できるようになる。",
+    diagram: `<svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DNS名前解決とTCPハンドシェイク" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<text x="340" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">DNS 名前解決の流れ（example.com）</text>
+<rect x="5" y="44" width="100" height="42" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="55" y="62" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">ブラウザ</text><text x="55" y="78" fill="#a1a1aa" font-size="11" text-anchor="middle">キャッシュ確認</text>
+<rect x="135" y="44" width="100" height="42" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="185" y="62" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">OS / hosts</text><text x="185" y="78" fill="#a1a1aa" font-size="11" text-anchor="middle">キャッシュ確認</text>
+<rect x="265" y="44" width="120" height="42" fill="#222226" stroke="#e5484d"/><text x="325" y="62" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">再帰リゾルバ</text><text x="325" y="78" fill="#a1a1aa" font-size="11" text-anchor="middle">ここが辿る</text>
+<rect x="415" y="44" width="80" height="42" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="455" y="62" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">ルート</text><text x="455" y="78" fill="#a1a1aa" font-size="11" text-anchor="middle">.com はあちら</text>
+<rect x="525" y="44" width="70" height="42" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="560" y="62" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">TLD</text><text x="560" y="78" fill="#a1a1aa" font-size="11" text-anchor="middle">権威はあちら</text>
+<rect x="610" y="44" width="65" height="42" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="642" y="62" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">権威DNS</text><text x="642" y="78" fill="#a1a1aa" font-size="11" text-anchor="middle">最終回答</text>
+<path d="M105,65 L131,65" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M235,65 L261,65" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M385,65 L411,65" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M495,65 L521,65" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M595,65 L606,65" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M642,86 C642,118 340,112 330,92" stroke="#46a758" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<text x="490" y="112" fill="#46a758" font-size="11" text-anchor="middle">IPアドレスを回答 → キャッシュ（TTL の間有効）</text>
+<text x="340" y="152" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">TCP 3ウェイハンドシェイク（接続確立に最低 1 RTT）</text>
+<text x="140" y="182" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">クライアント</text><text x="540" y="182" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">サーバ</text>
+<path d="M140,192 L140,300" stroke="#2a2a2e" stroke-width="2"/><path d="M540,192 L540,300" stroke="#2a2a2e" stroke-width="2"/>
+<path d="M144,210 L536,228" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><text x="340" y="208" fill="#e5484d" font-size="12" font-weight="700" text-anchor="middle">1. SYN（接続したい）</text>
+<path d="M536,248 L144,266" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><text x="340" y="246" fill="#e5484d" font-size="12" font-weight="700" text-anchor="middle">2. SYN+ACK（いいよ、こちらからも）</text>
+<path d="M144,282 L536,296" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><text x="340" y="280" fill="#46a758" font-size="12" font-weight="700" text-anchor="middle">3. ACK（了解、通信開始）</text>
+</svg>`,
     questions: [
       { q: "ブラウザが example.com を開くとき、一般的な名前解決の順序は？",
         choices: ["いきなりルートDNSへ問い合わせる", "ブラウザ/OSキャッシュ → hosts → 再帰リゾルバ（権威DNSを辿る）", "必ずhostsファイルのみ", "TCP接続の後に名前解決する"],
@@ -46,6 +85,22 @@ const QUIZZES = [
   {
     day: 3, date: "2026-12-11", theme: "AWS基礎：VPCとサブネット",
     intro: "VPCはAWS上の自分のネットワーク区画。サブネット、ルートテーブル、セキュリティグループの3点が分かれば、「EC2に繋がらない」「ALBだけ公開したい」といった基本設計と切り分けができる。",
+    diagram: `<svg viewBox="0 0 680 370" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VPCとサブネット構成" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<rect x="10" y="34" width="660" height="326" fill="none" stroke="#e5484d" stroke-width="1.5" rx="12"/>
+<text x="26" y="58" fill="#e5484d" font-size="13" font-weight="700">VPC（10.0.0.0/16 ≒ 65,536 IP）</text>
+<rect x="270" y="16" width="140" height="36" fill="#222226" stroke="#e5484d" rx="8"/><text x="340" y="39" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">🌐 インターネット</text>
+<rect x="285" y="66" width="110" height="34" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="340" y="88" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">IGW</text>
+<path d="M340,52 L340,62" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="30" y="76" width="290" height="264" fill="none" stroke="#2a2a2e" rx="10"/><text x="46" y="98" fill="#a1a1aa" font-size="11" text-anchor="start">AZ-a</text>
+<rect x="360" y="76" width="290" height="264" fill="none" stroke="#2a2a2e" rx="10"/><text x="376" y="98" fill="#a1a1aa" font-size="11" text-anchor="start">AZ-b（AZ障害に備え分散）</text>
+<rect x="46" y="110" width="258" height="86" fill="#233026" stroke="#46a758" rx="8"/><text x="175" y="132" fill="#46a758" font-size="13" font-weight="700" text-anchor="middle">パブリックサブネット</text><text x="175" y="152" fill="#a1a1aa" font-size="11" text-anchor="middle">IGWへのルートあり → ALB / NAT GW</text><text x="175" y="170" fill="#a1a1aa" font-size="11" text-anchor="middle">インターネットから到達可能</text>
+<rect x="46" y="212" width="258" height="110" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="175" y="234" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">プライベートサブネット</text><text x="175" y="254" fill="#a1a1aa" font-size="11" text-anchor="middle">IGWへのルートなし → EC2 / RDS</text><text x="175" y="272" fill="#a1a1aa" font-size="11" text-anchor="middle">外向きが必要なら NAT GW 経由</text><text x="175" y="290" fill="#a1a1aa" font-size="11" text-anchor="middle">SGはステートフル（戻り通信は自動許可）</text>
+<rect x="376" y="110" width="258" height="86" fill="#233026" stroke="#46a758" rx="8"/><text x="505" y="132" fill="#46a758" font-size="13" font-weight="700" text-anchor="middle">パブリックサブネット</text><text x="505" y="152" fill="#a1a1aa" font-size="11" text-anchor="middle">IGWへのルートあり → ALB / NAT GW</text><text x="505" y="170" fill="#a1a1aa" font-size="11" text-anchor="middle">インターネットから到達可能</text>
+<rect x="376" y="212" width="258" height="110" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="505" y="234" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">プライベートサブネット</text><text x="505" y="254" fill="#a1a1aa" font-size="11" text-anchor="middle">IGWへのルートなし → EC2 / RDS</text><text x="505" y="272" fill="#a1a1aa" font-size="11" text-anchor="middle">外向きが必要なら NAT GW 経由</text><text x="505" y="290" fill="#a1a1aa" font-size="11" text-anchor="middle">ALB は L7（パス/ホスト）で振り分け</text>
+<path d="M300,100 C260,120 220,130 190,142" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M380,100 C420,120 460,130 490,142" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M175,196 L175,208" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/><path d="M505,196 L505,208" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+</svg>`,
     questions: [
       { q: "パブリックサブネットとプライベートサブネットの違いは？",
         choices: ["置けるサービスの種類", "インターネットゲートウェイへのルートがあるかどうか", "CIDRの大きさ", "AZをまたげるかどうか"],
@@ -67,6 +122,18 @@ const QUIZZES = [
   {
     day: 4, date: "2026-12-12", theme: "可観測性入門：ログ・メトリクス・トレース",
     intro: "可観測性は「システムの外から観測できる情報で、内部の状態を推測できる度合い」。ログ（出来事の記録）、メトリクス（数値の時系列）、トレース（リクエストの経路）の3本柱を、用途で使い分けるのが基本。",
+    diagram: `<svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="可観測性の3本柱とFour Golden Signals" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<text x="340" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">可観測性の 3 本柱（用途で使い分ける）</text>
+<rect x="15" y="44" width="205" height="96" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="117" y="68" fill="#e5484d" font-size="14" font-weight="700" text-anchor="middle">メトリクス</text><text x="117" y="90" fill="#a1a1aa" font-size="11" text-anchor="middle">数値の時系列・集計</text><text x="117" y="108" fill="#a1a1aa" font-size="11" text-anchor="middle">アラートと傾向把握に</text><text x="117" y="126" fill="#a1a1aa" font-size="11" text-anchor="middle">安価に長期保持できる</text>
+<rect x="237" y="44" width="205" height="96" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="340" y="68" fill="#e5484d" font-size="14" font-weight="700" text-anchor="middle">ログ</text><text x="340" y="90" fill="#a1a1aa" font-size="11" text-anchor="middle">出来事の記録（JSON化）</text><text x="340" y="108" fill="#a1a1aa" font-size="11" text-anchor="middle">原因調査に</text><text x="340" y="126" fill="#a1a1aa" font-size="11" text-anchor="middle">高カーディナリティな値はこちら</text>
+<rect x="460" y="44" width="205" height="96" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="562" y="68" fill="#e5484d" font-size="14" font-weight="700" text-anchor="middle">トレース</text><text x="562" y="90" fill="#a1a1aa" font-size="11" text-anchor="middle">リクエストの経路</text><text x="562" y="108" fill="#a1a1aa" font-size="11" text-anchor="middle">trace_id を伝播して辿る</text><text x="562" y="126" fill="#a1a1aa" font-size="11" text-anchor="middle">「どの区間が遅いか」に</text>
+<text x="340" y="176" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">Four Golden Signals（まずこの4つを監視）</text>
+<rect x="15" y="192" width="155" height="66" fill="#222226" stroke="#2a2a2e" rx="8"/><text x="92" y="220" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">レイテンシ</text><text x="92" y="240" fill="#a1a1aa" font-size="11" text-anchor="middle">応答にかかる時間</text>
+<rect x="182" y="192" width="155" height="66" fill="#222226" stroke="#2a2a2e" rx="8"/><text x="260" y="220" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">トラフィック</text><text x="260" y="240" fill="#a1a1aa" font-size="11" text-anchor="middle">需要の量（req/s 等）</text>
+<rect x="349" y="192" width="155" height="66" fill="#222226" stroke="#2a2a2e" rx="8"/><text x="427" y="220" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">エラー</text><text x="427" y="240" fill="#a1a1aa" font-size="11" text-anchor="middle">失敗率（5xx 等）</text>
+<rect x="516" y="192" width="155" height="66" fill="#222226" stroke="#e5484d" rx="8"/><text x="594" y="220" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">飽和度</text><text x="594" y="240" fill="#a1a1aa" font-size="11" text-anchor="middle">リソースの逼迫具合</text>
+<text x="340" y="290" fill="#a1a1aa" font-size="11" text-anchor="middle">コストは Golden Signals には含まれない</text>
+</svg>`,
     questions: [
       { q: "アラートに向いているのは主にどれ？",
         choices: ["全リクエストの詳細ログ", "メトリクス（集計された数値の時系列）", "ソースコード", "設定ファイルの差分"],
@@ -88,6 +155,22 @@ const QUIZZES = [
   {
     day: 5, date: "2026-12-13", theme: "コンテナ基礎：Dockerの仕組み",
     intro: "コンテナは「プロセスに隔離された見え方と資源制限を与えたもの」。VMとの違い、イメージのレイヤ構造、リソース制限の考え方を押さえると、本番のコンテナ障害の見え方が変わる。",
+    diagram: `<svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dockerイメージのレイヤー構造" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<text x="175" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">イメージ = 積み重なったレイヤー</text>
+<rect x="45" y="44" width="260" height="40" fill="#222226" stroke="#e5484d" rx="6"/><text x="175" y="61" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">アプリのコード（よく変わる）</text><text x="175" y="77" fill="#a1a1aa" font-size="11" text-anchor="middle">Dockerfile では後ろに書く</text>
+<rect x="45" y="88" width="260" height="40" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="175" y="105" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">依存ライブラリ</text><text x="175" y="121" fill="#a1a1aa" font-size="11" text-anchor="middle">変わりにくい層はキャッシュが効く</text>
+<rect x="45" y="132" width="260" height="40" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="175" y="149" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">ランタイム（言語処理系）</text><text x="175" y="165" fill="#a1a1aa" font-size="11" text-anchor="middle">他イメージとも共有できる</text>
+<rect x="45" y="176" width="260" height="40" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="175" y="193" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">ベース OS</text><text x="175" y="209" fill="#a1a1aa" font-size="11" text-anchor="middle">一番下の層</text>
+<path d="M305,130 L345,130" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="355" y="84" width="130" height="92" fill="#233026" stroke="#46a758" rx="8"/><text x="420" y="118" fill="#46a758" font-size="13" font-weight="700" text-anchor="middle">コンテナ</text><text x="420" y="138" fill="#a1a1aa" font-size="11" text-anchor="middle">レイヤーの上に</text><text x="420" y="154" fill="#a1a1aa" font-size="11" text-anchor="middle">書き込み層を1枚追加</text>
+<text x="560" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">VM との違い</text>
+<rect x="505" y="44" width="160" height="120" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="585" y="66" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">コンテナ</text><text x="585" y="86" fill="#a1a1aa" font-size="11" text-anchor="middle">ホストのカーネルを共有</text><text x="585" y="104" fill="#a1a1aa" font-size="11" text-anchor="middle">軽量・高速に起動</text><text x="585" y="122" fill="#a1a1aa" font-size="11" text-anchor="middle">隔離は VM より弱い</text><text x="585" y="146" fill="#a1a1aa" font-size="11" text-anchor="middle">状態は持たせず使い捨て</text>
+<rect x="505" y="176" width="160" height="120" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="585" y="198" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">VM</text><text x="585" y="218" fill="#a1a1aa" font-size="11" text-anchor="middle">ゲスト OS を丸ごと実行</text><text x="585" y="236" fill="#a1a1aa" font-size="11" text-anchor="middle">カーネルも個別に持つ</text><text x="585" y="254" fill="#a1a1aa" font-size="11" text-anchor="middle">重いが隔離は強い</text><text x="585" y="278" fill="#a1a1aa" font-size="11" text-anchor="middle">用途で使い分ける</text>
+<text x="175" y="252" fill="#a1a1aa" font-size="11" text-anchor="middle">イメージはイミュータブル（不変）に保つ:</text>
+<text x="175" y="272" fill="#a1a1aa" font-size="11" text-anchor="middle">修正はイメージを作り直して入れ替える</text>
+<text x="420" y="252" fill="#a1a1aa" font-size="11" text-anchor="middle">永続データはボリューム / 外部へ</text>
+<text x="420" y="272" fill="#a1a1aa" font-size="11" text-anchor="middle">ログは標準出力へ流す</text>
+</svg>`,
     questions: [
       { q: "コンテナとVMの本質的な違いは？",
         choices: ["コンテナの方が常に速い", "コンテナはホストのカーネルを共有し、VMはゲストOS（カーネル含む）を丸ごと動かす", "VMにはネットワークがない", "コンテナは再起動できない"],
@@ -109,6 +192,26 @@ const QUIZZES = [
   {
     day: 6, date: "2026-12-14", theme: "SLO入門：SLI / SLO / エラーバジェット",
     intro: "SLOは「サービスの良さ」の数値目標。測り方（SLI）、目標（SLO）、許容できる失敗の残量（エラーバジェット）の3点セットで、信頼性への投資と開発速度のバランスを感覚ではなく数字で決める仕組み。",
+    diagram: `<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="エラーバジェットの消費" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<text x="340" y="24" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">エラーバジェット: SLO 99.9% = 30日で約43分まで失敗してよい</text>
+<path d="M70,50 L70,230 L470,230" stroke="#a1a1aa" stroke-width="1.5" fill="none"/>
+<text x="60" y="60" fill="#a1a1aa" font-size="11" text-anchor="end">残量100%</text>
+<text x="60" y="235" fill="#a1a1aa" font-size="11" text-anchor="end">0%</text>
+<text x="270" y="256" fill="#a1a1aa" font-size="11" text-anchor="middle">時間の経過（30日）→</text>
+<path d="M70,60 C180,80 260,120 330,160 C380,190 430,215 470,224" stroke="#e5484d" stroke-width="2.5" fill="none"/>
+<text x="300" y="105" fill="#e5484d" font-size="12" font-weight="700">バジェット消費ペース</text>
+<path d="M70,60 L470,230" stroke="#46a758" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<text x="330" y="215" fill="#46a758" font-size="11">想定ペース（均等消費）</text>
+<rect x="490" y="50" width="175" height="180" fill="#1d1d21" stroke="#2a2a2e" rx="8"/>
+<text x="577" y="76" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">枯渇したら？</text>
+<text x="577" y="102" fill="#a1a1aa" font-size="11" text-anchor="middle">新機能リリースを凍結し</text>
+<text x="577" y="120" fill="#a1a1aa" font-size="11" text-anchor="middle">信頼性改善に集中する</text>
+<text x="577" y="146" fill="#e5484d" font-size="11" font-weight="700" text-anchor="middle">99.9% → 43分 / 30日</text>
+<text x="577" y="166" fill="#a1a1aa" font-size="11" text-anchor="middle">99.99% → 4.3分 / 30日</text>
+<text x="577" y="192" fill="#a1a1aa" font-size="11" text-anchor="middle">SLA = 顧客との契約（補償あり）</text>
+<text x="577" y="210" fill="#a1a1aa" font-size="11" text-anchor="middle">SLO = 内部目標（SLAより厳しめ）</text>
+<text x="340" y="284" fill="#a1a1aa" font-size="11" text-anchor="middle">100% を目指さない: コストが跳ね上がり、ユーザーは差を知覚できない</text>
+</svg>`,
     questions: [
       { q: "良いSLIの例として最も適切なのは？",
         choices: ["サーバのCPU使用率", "リクエストのうち成功（または期限内に応答）した割合", "デプロイ回数", "コードの行数"],
@@ -130,6 +233,20 @@ const QUIZZES = [
   {
     day: 7, date: "2026-12-15", theme: "週次シナリオ：深夜の5xx急増",
     intro: "シナリオ問題。状況: 深夜2時、WebサービスのALBで5xxエラー率が通常0.1%から8%へ急増しアラートが発火。あなたはオンコール担当。実務の判断順序で答えてください。",
+    diagram: `<svg viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深夜5xx急増の切り分けフロー" font-family="-apple-system,Hiragino Sans,Noto Sans JP,sans-serif"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a1a1aa"/></marker></defs>
+<rect x="230" y="10" width="220" height="42" fill="#2a1215" stroke="#e5484d" rx="8"/><text x="340" y="30" fill="#e5484d" font-size="13" font-weight="700" text-anchor="middle">深夜2時: 5xx が 0.1% → 8%</text><text x="340" y="46" fill="#a1a1aa" font-size="11" text-anchor="middle">アラート発火・オンコール起床</text>
+<path d="M340,52 L340,66" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="200" y="70" width="280" height="46" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="340" y="90" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">① 影響範囲と直近の変更を確認</text><text x="340" y="107" fill="#a1a1aa" font-size="11" text-anchor="middle">どのパス / AZ / いつから / デプロイは？</text>
+<path d="M340,116 L340,130" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="215" y="134" width="250" height="42" fill="#222226" stroke="#e5484d" rx="8"/><text x="340" y="153" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">② 変更起因か？（大半は Yes）</text><text x="340" y="169" fill="#a1a1aa" font-size="11" text-anchor="middle">新バージョンでのみ発生？</text>
+<path d="M340,176 L340,190" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="200" y="194" width="280" height="46" fill="#233026" stroke="#46a758" rx="8"/><text x="340" y="214" fill="#46a758" font-size="13" font-weight="700" text-anchor="middle">③ まずロールバックで止血</text><text x="340" y="231" fill="#a1a1aa" font-size="11" text-anchor="middle">原因究明は止血の後</text>
+<path d="M340,240 L340,254" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="60" y="258" width="260" height="46" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="190" y="278" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">④ 事実ベースで情報共有</text><text x="190" y="295" fill="#a1a1aa" font-size="11" text-anchor="middle">影響時間・範囲・現在の状態</text>
+<rect x="360" y="258" width="260" height="46" fill="#1d1d21" stroke="#2a2a2e" rx="8"/><text x="490" y="278" fill="#f2f2f3" font-size="13" font-weight="700" text-anchor="middle">⑤ ポストモーテム（blameless）</text><text x="490" y="295" fill="#a1a1aa" font-size="11" text-anchor="middle">仕組みで防ぐ: カナリア+自動ロールバック</text>
+<path d="M300,240 C260,252 220,254 200,256" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M380,240 C420,252 460,254 480,256" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+</svg>`,
     questions: [
       { q: "アラートを受けて最初に確認すべきことは？",
         choices: ["すぐに全サーバを再起動する", "影響範囲と継続性（どのパス・どのAZ・いつから・悪化しているか）と、直近の変更（デプロイ/設定変更）の有無", "社内チャットに謝罪文を書く", "翌朝まで様子を見る"],
