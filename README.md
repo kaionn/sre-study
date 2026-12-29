@@ -8,7 +8,7 @@ SRE / インフラのプロフェッショナルを目指す、毎日10分の学
 
 ## 使い方
 
-`index.html` をブラウザで開くだけ（Cloudflare Pages で公開）。
+`index.html` をブラウザで開くだけ（Cloudflare Workers で公開）。
 
 - **今日のクイズ**: その日の5問に挑戦
 - **テーマ別**: 過去分をテーマごとに解き直し
@@ -17,8 +17,25 @@ SRE / インフラのプロフェッショナルを目指す、毎日10分の学
 ## 構成
 
 - `index.html` — クイズアプリ本体
-- `quizzes.js` — 問題データ（日ごとに追加）
+- `data/days/day-NNN.json` — 問題データの正本（1 日 1 ファイル）
+- `quizzes.js` — 画面が読む問題データ。正本から `scripts/build_quizzes.py` が作る（手で編集しない）
 - `CURRICULUM.md` — 全体カリキュラム
+- `prompts/daily-quiz.md` — 毎日の生成役への指示
+- `scripts/` — 次の日の決定、受け入れ、検査、組み立て
+- `.github/workflows/` — 毎日の生成・検査・デプロイ
+
+## 毎日の更新
+
+GitHub Actions の `daily-quiz.yml` が毎朝 06:47（JST）に動き、次の 1 日分を作って検査し、通ったものだけを公開する。
+流れと、変える時に守ることは `CLAUDE.md` に書いてある。
+
+手元で確かめるコマンド:
+
+```sh
+python3 -m unittest discover -s tests -t .
+python3 scripts/validate_quizzes.py
+python3 scripts/build_quizzes.py --check
+```
 
 ## 学習ルール
 

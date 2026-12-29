@@ -1,0 +1,64 @@
+{
+  "day": 6,
+  "date": "2026-12-14",
+  "theme": "SLO入門：SLI / SLO / エラーバジェット",
+  "intro": "SLOは「サービスの良さ」の数値目標。測り方（SLI）、目標（SLO）、許容できる失敗の残量（エラーバジェット）の3点セットで、信頼性への投資と開発速度のバランスを感覚ではなく数字で決める仕組み。",
+  "diagram": "<svg viewBox=\"0 0 680 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"エラーバジェットの消費\" font-family=\"-apple-system,Hiragino Sans,Noto Sans JP,sans-serif\"><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#a1a1aa\"/></marker></defs>\n<text x=\"340\" y=\"24\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">エラーバジェット: SLO 99.9% = 30日で約43分まで失敗してよい</text>\n<path d=\"M70,50 L70,230 L470,230\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\"/>\n<text x=\"60\" y=\"60\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"end\">残量100%</text>\n<text x=\"60\" y=\"235\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"end\">0%</text>\n<text x=\"270\" y=\"256\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">時間の経過（30日）→</text>\n<path d=\"M70,60 C180,80 260,120 330,160 C380,190 430,215 470,224\" stroke=\"#e5484d\" stroke-width=\"2.5\" fill=\"none\"/>\n<text x=\"300\" y=\"105\" fill=\"#e5484d\" font-size=\"12\" font-weight=\"700\">バジェット消費ペース</text>\n<path d=\"M70,60 L470,230\" stroke=\"#46a758\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" fill=\"none\"/>\n<text x=\"330\" y=\"215\" fill=\"#46a758\" font-size=\"11\">想定ペース（均等消費）</text>\n<rect x=\"490\" y=\"50\" width=\"175\" height=\"180\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/>\n<text x=\"577\" y=\"76\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">枯渇したら？</text>\n<text x=\"577\" y=\"102\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">新機能リリースを凍結し</text>\n<text x=\"577\" y=\"120\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">信頼性改善に集中する</text>\n<text x=\"577\" y=\"146\" fill=\"#e5484d\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">99.9% → 43分 / 30日</text>\n<text x=\"577\" y=\"166\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">99.99% → 4.3分 / 30日</text>\n<text x=\"577\" y=\"192\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">SLA = 顧客との契約（補償あり）</text>\n<text x=\"577\" y=\"210\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">SLO = 内部目標（SLAより厳しめ）</text>\n<text x=\"340\" y=\"284\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">100% を目指さない: コストが跳ね上がり、ユーザーは差を知覚できない</text>\n</svg>",
+  "questions": [
+    {
+      "q": "良いSLIの例として最も適切なのは？",
+      "choices": [
+        "サーバのCPU使用率",
+        "リクエストのうち成功（または期限内に応答）した割合",
+        "デプロイ回数",
+        "コードの行数"
+      ],
+      "answer": 1,
+      "why": "SLIはユーザー体験に近い指標で測る。CPUは手段の指標であって、体験そのものではない。"
+    },
+    {
+      "q": "可用性SLO 99.9% の場合、30日間で許容できるダウンタイムはおよそ？",
+      "choices": [
+        "4.3分",
+        "43分",
+        "7.2時間",
+        "3日"
+      ],
+      "answer": 1,
+      "why": "30日×0.1% ≒ 43分。99.9%と99.99%（4.3分）の差は運用の難易度が桁違いになる。"
+    },
+    {
+      "q": "エラーバジェットが枯渇したときの典型的な運用は？",
+      "choices": [
+        "SLOをこっそり下げる",
+        "新機能のリリースを凍結し、信頼性改善に集中する",
+        "アラートを止める",
+        "測定をやめる"
+      ],
+      "answer": 1,
+      "why": "バジェットは「攻めていい残量」の共有言語。枯渇＝信頼性への投資フェーズ、という合意を事前に作るのが肝。"
+    },
+    {
+      "q": "SLOを100%にしない理由は？",
+      "choices": [
+        "測定できないから",
+        "100%はコストが無限大に近づき、ユーザーもその差を知覚できないため。余剰の信頼性より開発速度に回す方が価値がある",
+        "法律で禁止されている",
+        "100%は技術的に定義できない"
+      ],
+      "answer": 1,
+      "why": "信頼性は高ければ良いものではなく、コストとの最適点がある。SLOはその最適点を明示する道具。"
+    },
+    {
+      "q": "SLAとSLOの違いは？",
+      "choices": [
+        "同じもの",
+        "SLAは顧客との契約（違反時の補償などを含む）、SLOは内部目標",
+        "SLOの方が契約として重い",
+        "SLAは社内用語"
+      ],
+      "answer": 1,
+      "why": "通常、SLAはSLOより緩く設定する。内部目標を先に割って気づけるようにするため。"
+    }
+  ]
+}

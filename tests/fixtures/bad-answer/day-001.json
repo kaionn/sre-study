@@ -1,0 +1,64 @@
+{
+  "day": 1,
+  "date": "2026-12-09",
+  "theme": "Linux基礎：プロセスとメモリ",
+  "intro": "障害対応の第一歩は「いま何が起きているか」をOSの言葉で読むこと。プロセスは実行中のプログラム、メモリはその作業机。topやpsで見る数字の意味が分かると、CPU不足なのかメモリ不足なのか、推測ではなく観測で切り分けられる。",
+  "diagram": "<svg viewBox=\"0 0 680 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"プロセス状態遷移とメモリ配置\" font-family=\"-apple-system,Hiragino Sans,Noto Sans JP,sans-serif\"><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#a1a1aa\"/></marker></defs>\n<text x=\"170\" y=\"24\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">プロセスの状態遷移</text>\n<rect x=\"110\" y=\"44\" width=\"120\" height=\"44\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"170\" y=\"64\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">実行中 R</text><text x=\"170\" y=\"80\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">CPUを使っている</text>\n<rect x=\"110\" y=\"128\" width=\"120\" height=\"44\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"170\" y=\"148\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">実行可能 R</text><text x=\"170\" y=\"164\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">CPUの空き待ち</text>\n<rect x=\"10\" y=\"216\" width=\"110\" height=\"44\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"65\" y=\"236\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">スリープ S</text><text x=\"65\" y=\"252\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">イベント待ち</text>\n<rect x=\"140\" y=\"216\" width=\"110\" height=\"44\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"195\" y=\"236\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">ディスク待ち D</text><text x=\"195\" y=\"252\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">I/O完了待ち</text>\n<rect x=\"270\" y=\"216\" width=\"90\" height=\"44\" fill=\"#2a1215\" stroke=\"#e5484d\" rx=\"8\"/><text x=\"315\" y=\"236\" fill=\"#e5484d\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">ゾンビ Z</text><text x=\"315\" y=\"252\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">終了・未回収</text>\n<path d=\"M170,88 L170,124\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<path d=\"M140,172 C110,190 90,200 75,212\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<path d=\"M185,172 C195,190 195,200 195,212\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<path d=\"M230,150 C290,170 310,190 313,212\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<text x=\"500\" y=\"24\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">メモリの見え方（free）</text>\n<rect x=\"400\" y=\"44\" width=\"200\" height=\"34\" fill=\"#1d1d21\" stroke=\"#2a2a2e\"/><text x=\"500\" y=\"66\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">カーネル / アプリ使用中</text>\n<rect x=\"400\" y=\"78\" width=\"200\" height=\"34\" fill=\"#233026\" stroke=\"#46a758\"/><text x=\"500\" y=\"100\" fill=\"#46a758\" font-size=\"11\" text-anchor=\"middle\">ページキャッシュ（必要なら解放）</text>\n<rect x=\"400\" y=\"112\" width=\"200\" height=\"34\" fill=\"#1d1d21\" stroke=\"#2a2a2e\"/><text x=\"500\" y=\"134\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">空き（free）ほぼ 0 でも慌てない</text>\n<path d=\"M400,180 L600,180\" stroke=\"#e5484d\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/>\n<text x=\"500\" y=\"204\" fill=\"#e5484d\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">見るべきは available（利用可能量）</text>\n<text x=\"500\" y=\"226\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">available が枯渇して初めて本当のメモリ不足</text>\n<text x=\"500\" y=\"246\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">枯渇すると OOM Killer が oom_score の</text>\n<text x=\"500\" y=\"262\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">高いプロセスから強制終了する</text>\n</svg>",
+  "questions": [
+    {
+      "q": "load average が「8.0」のサーバ（CPU 4コア）について正しいのは？",
+      "choices": [
+        "CPU使用率が800%になっている",
+        "実行待ち・IO待ちのタスクが平均8個あり、4コアに対して過負荷の兆候",
+        "メモリを8GB使っている",
+        "プロセスが8個だけ動いている"
+      ],
+      "answer": 1,
+      "why": "load averageは実行可能（または割り込み不可のIO待ち）タスクの平均数。コア数を大きく超え続けると処理が滞留しているサイン。"
+    },
+    {
+      "q": "プロセスがゾンビ（Z）状態になるのはどんなとき？",
+      "choices": [
+        "メモリを使い切ったとき",
+        "子プロセスが終了したが、親が終了ステータスを回収していないとき",
+        "CPUを100%使い続けているとき",
+        "ネットワーク接続が切れたとき"
+      ],
+      "answer": 1,
+      "why": "ゾンビは終了済みだが親がwait()で回収していない子プロセス。溜まる場合は親プロセス側のバグや停止を疑う。"
+    },
+    {
+      "q": "OOM Killer にプロセスが選ばれやすい条件は？",
+      "choices": [
+        "CPU使用率が高い",
+        "メモリ使用量が多く、oom_score が高い",
+        "起動してから最も古い",
+        "ネットワーク通信量が多い"
+      ],
+      "answer": 4,
+      "why": "メモリ枯渇時にカーネルがoom_scoreの高いプロセスから強制終了する。重要なプロセスはoom_score_adjで保護できる。"
+    },
+    {
+      "q": "free コマンドで「空きメモリがほぼ無い」ように見えても慌てなくてよい理由は？",
+      "choices": [
+        "freeの表示は常に間違っている",
+        "ページキャッシュがメモリを使っており、必要になれば解放されるため",
+        "スワップが必ず助けてくれるため",
+        "メモリは無限に圧縮できるため"
+      ],
+      "answer": 1,
+      "why": "Linuxは空きメモリをファイルキャッシュに使う。実際に見るべきはavailableの値。availableが枯渇して初めて本当のメモリ不足。"
+    },
+    {
+      "q": "シグナル SIGTERM と SIGKILL の違いは？",
+      "choices": [
+        "違いはない",
+        "SIGTERMはプロセスが後片付け（ハンドラ処理）できるが、SIGKILLは即時強制終了で処理できない",
+        "SIGKILLの方が穏やか",
+        "SIGTERMは再起動、SIGKILLは停止"
+      ],
+      "answer": 1,
+      "why": "だから終了はまずSIGTERM、タイムアウト後にSIGKILLが基本手順。KubernetesのterminationGracePeriodもこの考え方。"
+    }
+  ]
+}

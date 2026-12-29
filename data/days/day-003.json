@@ -1,0 +1,64 @@
+{
+  "day": 3,
+  "date": "2026-12-11",
+  "theme": "AWS基礎：VPCとサブネット",
+  "intro": "VPCはAWS上の自分のネットワーク区画。サブネット、ルートテーブル、セキュリティグループの3点が分かれば、「EC2に繋がらない」「ALBだけ公開したい」といった基本設計と切り分けができる。",
+  "diagram": "<svg viewBox=\"0 0 680 370\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"VPCとサブネット構成\" font-family=\"-apple-system,Hiragino Sans,Noto Sans JP,sans-serif\"><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#a1a1aa\"/></marker></defs>\n<rect x=\"10\" y=\"34\" width=\"660\" height=\"326\" fill=\"none\" stroke=\"#e5484d\" stroke-width=\"1.5\" rx=\"12\"/>\n<text x=\"26\" y=\"58\" fill=\"#e5484d\" font-size=\"13\" font-weight=\"700\">VPC（10.0.0.0/16 ≒ 65,536 IP）</text>\n<rect x=\"270\" y=\"16\" width=\"140\" height=\"36\" fill=\"#222226\" stroke=\"#e5484d\" rx=\"8\"/><text x=\"340\" y=\"39\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">🌐 インターネット</text>\n<rect x=\"285\" y=\"66\" width=\"110\" height=\"34\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"340\" y=\"88\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">IGW</text>\n<path d=\"M340,52 L340,62\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<rect x=\"30\" y=\"76\" width=\"290\" height=\"264\" fill=\"none\" stroke=\"#2a2a2e\" rx=\"10\"/><text x=\"46\" y=\"98\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"start\">AZ-a</text>\n<rect x=\"360\" y=\"76\" width=\"290\" height=\"264\" fill=\"none\" stroke=\"#2a2a2e\" rx=\"10\"/><text x=\"376\" y=\"98\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"start\">AZ-b（AZ障害に備え分散）</text>\n<rect x=\"46\" y=\"110\" width=\"258\" height=\"86\" fill=\"#233026\" stroke=\"#46a758\" rx=\"8\"/><text x=\"175\" y=\"132\" fill=\"#46a758\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">パブリックサブネット</text><text x=\"175\" y=\"152\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">IGWへのルートあり → ALB / NAT GW</text><text x=\"175\" y=\"170\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">インターネットから到達可能</text>\n<rect x=\"46\" y=\"212\" width=\"258\" height=\"110\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"175\" y=\"234\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">プライベートサブネット</text><text x=\"175\" y=\"254\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">IGWへのルートなし → EC2 / RDS</text><text x=\"175\" y=\"272\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">外向きが必要なら NAT GW 経由</text><text x=\"175\" y=\"290\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">SGはステートフル（戻り通信は自動許可）</text>\n<rect x=\"376\" y=\"110\" width=\"258\" height=\"86\" fill=\"#233026\" stroke=\"#46a758\" rx=\"8\"/><text x=\"505\" y=\"132\" fill=\"#46a758\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">パブリックサブネット</text><text x=\"505\" y=\"152\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">IGWへのルートあり → ALB / NAT GW</text><text x=\"505\" y=\"170\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">インターネットから到達可能</text>\n<rect x=\"376\" y=\"212\" width=\"258\" height=\"110\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"505\" y=\"234\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">プライベートサブネット</text><text x=\"505\" y=\"254\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">IGWへのルートなし → EC2 / RDS</text><text x=\"505\" y=\"272\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">外向きが必要なら NAT GW 経由</text><text x=\"505\" y=\"290\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">ALB は L7（パス/ホスト）で振り分け</text>\n<path d=\"M300,100 C260,120 220,130 190,142\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<path d=\"M380,100 C420,120 460,130 490,142\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<path d=\"M175,196 L175,208\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/><path d=\"M505,196 L505,208\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n</svg>",
+  "questions": [
+    {
+      "q": "パブリックサブネットとプライベートサブネットの違いは？",
+      "choices": [
+        "置けるサービスの種類",
+        "インターネットゲートウェイへのルートがあるかどうか",
+        "CIDRの大きさ",
+        "AZをまたげるかどうか"
+      ],
+      "answer": 1,
+      "why": "IGWへのルートがあるのがパブリック。プライベートから外向き通信が必要ならNATゲートウェイ経由にする。"
+    },
+    {
+      "q": "セキュリティグループの特徴として正しいのは？",
+      "choices": [
+        "拒否ルールを書ける",
+        "ステートフルで、許可した通信の戻りは自動で許可される。許可ルールのみ",
+        "サブネット単位で適用する",
+        "番号の小さいルールから評価される"
+      ],
+      "answer": 1,
+      "why": "戻り通信を自動許可するのがSG。対してNACLはステートレスでサブネット単位、拒否も書ける。"
+    },
+    {
+      "q": "VPCのCIDRを /16 で作ると使えるIPアドレス数はおよそ？",
+      "choices": [
+        "256個",
+        "4,096個",
+        "65,536個",
+        "1,000,000個"
+      ],
+      "answer": 2,
+      "why": "2^(32-16)=65,536。実際はAWSが各サブネットで5個予約する分が差し引かれる。後から広げにくいので初期設計が大事。"
+    },
+    {
+      "q": "マルチAZ構成にする主な目的は？",
+      "choices": [
+        "レイテンシをゼロにする",
+        "1つのAZ（データセンター群）の障害でもサービスを継続できるようにするため",
+        "コストを必ず下げられる",
+        "デプロイを速くする"
+      ],
+      "answer": 1,
+      "why": "AZは物理的に独立した設備群。単一AZ障害への耐性がマルチAZの本質で、コストとのトレードオフで設計する。"
+    },
+    {
+      "q": "ALB（Application Load Balancer）が振り分け先を決める材料は？",
+      "choices": [
+        "送信元IPのみ",
+        "パスやホスト名などHTTPリクエストの内容（L7）",
+        "MACアドレス",
+        "インスタンスの起動順"
+      ],
+      "answer": 1,
+      "why": "L7で見られるのがALB。TCP/UDPをそのまま捌くならNLB、という使い分けが基本。"
+    }
+  ]
+}

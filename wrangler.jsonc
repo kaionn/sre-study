@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  // 今の公開先と同じ Worker 名。中身を「ファイルを埋め込んだスクリプト」から Static Assets へ置き換える。
+  "name": "sre-study",
+  "compatibility_date": "2026-12-01",
+  // 公開 URL は workers.dev のまま変えない。
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    // scripts/stage_site.py が公開する 4 ファイルだけをここへ写す。
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

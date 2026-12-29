@@ -1,0 +1,64 @@
+{
+  "day": 5,
+  "date": "2026-12-13",
+  "theme": "コンテナ基礎：Dockerの仕組み",
+  "intro": "コンテナは「プロセスに隔離された見え方と資源制限を与えたもの」。VMとの違い、イメージのレイヤ構造、リソース制限の考え方を押さえると、本番のコンテナ障害の見え方が変わる。",
+  "diagram": "<svg viewBox=\"0 0 680 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Dockerイメージのレイヤー構造\" font-family=\"-apple-system,Hiragino Sans,Noto Sans JP,sans-serif\"><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#a1a1aa\"/></marker></defs>\n<text x=\"175\" y=\"24\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">イメージ = 積み重なったレイヤー</text>\n<rect x=\"45\" y=\"44\" width=\"260\" height=\"40\" fill=\"#222226\" stroke=\"#e5484d\" rx=\"6\"/><text x=\"175\" y=\"61\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">アプリのコード（よく変わる）</text><text x=\"175\" y=\"77\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">Dockerfile では後ろに書く</text>\n<rect x=\"45\" y=\"88\" width=\"260\" height=\"40\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"175\" y=\"105\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">依存ライブラリ</text><text x=\"175\" y=\"121\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">変わりにくい層はキャッシュが効く</text>\n<rect x=\"45\" y=\"132\" width=\"260\" height=\"40\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"175\" y=\"149\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">ランタイム（言語処理系）</text><text x=\"175\" y=\"165\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">他イメージとも共有できる</text>\n<rect x=\"45\" y=\"176\" width=\"260\" height=\"40\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"175\" y=\"193\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">ベース OS</text><text x=\"175\" y=\"209\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">一番下の層</text>\n<path d=\"M305,130 L345,130\" stroke=\"#a1a1aa\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ah)\"/>\n<rect x=\"355\" y=\"84\" width=\"130\" height=\"92\" fill=\"#233026\" stroke=\"#46a758\" rx=\"8\"/><text x=\"420\" y=\"118\" fill=\"#46a758\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">コンテナ</text><text x=\"420\" y=\"138\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">レイヤーの上に</text><text x=\"420\" y=\"154\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">書き込み層を1枚追加</text>\n<text x=\"560\" y=\"24\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">VM との違い</text>\n<rect x=\"505\" y=\"44\" width=\"160\" height=\"120\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"585\" y=\"66\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">コンテナ</text><text x=\"585\" y=\"86\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">ホストのカーネルを共有</text><text x=\"585\" y=\"104\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">軽量・高速に起動</text><text x=\"585\" y=\"122\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">隔離は VM より弱い</text><text x=\"585\" y=\"146\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">状態は持たせず使い捨て</text>\n<rect x=\"505\" y=\"176\" width=\"160\" height=\"120\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"585\" y=\"198\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">VM</text><text x=\"585\" y=\"218\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">ゲスト OS を丸ごと実行</text><text x=\"585\" y=\"236\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">カーネルも個別に持つ</text><text x=\"585\" y=\"254\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">重いが隔離は強い</text><text x=\"585\" y=\"278\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">用途で使い分ける</text>\n<text x=\"175\" y=\"252\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">イメージはイミュータブル（不変）に保つ:</text>\n<text x=\"175\" y=\"272\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">修正はイメージを作り直して入れ替える</text>\n<text x=\"420\" y=\"252\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">永続データはボリューム / 外部へ</text>\n<text x=\"420\" y=\"272\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">ログは標準出力へ流す</text>\n</svg>",
+  "questions": [
+    {
+      "q": "コンテナとVMの本質的な違いは？",
+      "choices": [
+        "コンテナの方が常に速い",
+        "コンテナはホストのカーネルを共有し、VMはゲストOS（カーネル含む）を丸ごと動かす",
+        "VMにはネットワークがない",
+        "コンテナは再起動できない"
+      ],
+      "answer": 1,
+      "why": "カーネル共有ゆえに軽量・高速だが、隔離の強さはVMに劣る。用途で使い分ける。"
+    },
+    {
+      "q": "Dockerイメージのレイヤ構造の利点は？",
+      "choices": [
+        "イメージが必ず小さくなる",
+        "変更のない層をキャッシュ・共有でき、ビルドと配布が速くなる",
+        "セキュリティが自動で担保される",
+        "レイヤ数に制限がない"
+      ],
+      "answer": 1,
+      "why": "だからDockerfileは「変わりにくい命令を先、変わりやすいものを後」に書くのが定石。"
+    },
+    {
+      "q": "コンテナにメモリ制限（limit）を付けない場合のリスクは？",
+      "choices": [
+        "起動が遅くなる",
+        "1コンテナのメモリ暴走がホスト全体を巻き込み、他コンテナやホストのOOMを引き起こす",
+        "ネットワークが使えない",
+        "ログが出力されない"
+      ],
+      "answer": 1,
+      "why": "制限は自衛であり相互保護。本番では必ずrequests/limits相当の設計をする（K8sも同じ考え方）。"
+    },
+    {
+      "q": "コンテナのログや一時ファイルの扱いで推奨されるのは？",
+      "choices": [
+        "コンテナ内に溜め続ける",
+        "標準出力に流し、永続化したいデータはボリュームや外部ストレージに置く",
+        "再起動のたびに手で退避する",
+        "イメージに焼き込む"
+      ],
+      "answer": 1,
+      "why": "コンテナは使い捨て前提。状態を持たせない設計（ステートレス化）が運用を劇的に楽にする。"
+    },
+    {
+      "q": "「イメージはイミュータブル（不変）」に保つ理由は？",
+      "choices": [
+        "容量削減のためだけ",
+        "同じイメージ＝同じ中身が保証され、「あのサーバだけ違う」系の不整合を防げるため",
+        "ビルドが不要になるため",
+        "ライセンス上の義務"
+      ],
+      "answer": 1,
+      "why": "稼働中コンテナへSSHして直す運用は不変性を壊す。修正はイメージを作り直して入れ替えるのが原則。"
+    }
+  ]
+}
