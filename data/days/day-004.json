@@ -1,0 +1,64 @@
+{
+  "day": 4,
+  "date": "2026-12-12",
+  "theme": "可観測性入門：ログ・メトリクス・トレース",
+  "intro": "可観測性は「システムの外から観測できる情報で、内部の状態を推測できる度合い」。ログ（出来事の記録）、メトリクス（数値の時系列）、トレース（リクエストの経路）の3本柱を、用途で使い分けるのが基本。",
+  "diagram": "<svg viewBox=\"0 0 680 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"可観測性の3本柱とFour Golden Signals\" font-family=\"-apple-system,Hiragino Sans,Noto Sans JP,sans-serif\"><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#a1a1aa\"/></marker></defs>\n<text x=\"340\" y=\"24\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">可観測性の 3 本柱（用途で使い分ける）</text>\n<rect x=\"15\" y=\"44\" width=\"205\" height=\"96\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"117\" y=\"68\" fill=\"#e5484d\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">メトリクス</text><text x=\"117\" y=\"90\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">数値の時系列・集計</text><text x=\"117\" y=\"108\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">アラートと傾向把握に</text><text x=\"117\" y=\"126\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">安価に長期保持できる</text>\n<rect x=\"237\" y=\"44\" width=\"205\" height=\"96\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"340\" y=\"68\" fill=\"#e5484d\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">ログ</text><text x=\"340\" y=\"90\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">出来事の記録（JSON化）</text><text x=\"340\" y=\"108\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">原因調査に</text><text x=\"340\" y=\"126\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">高カーディナリティな値はこちら</text>\n<rect x=\"460\" y=\"44\" width=\"205\" height=\"96\" fill=\"#1d1d21\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"562\" y=\"68\" fill=\"#e5484d\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">トレース</text><text x=\"562\" y=\"90\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">リクエストの経路</text><text x=\"562\" y=\"108\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">trace_id を伝播して辿る</text><text x=\"562\" y=\"126\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">「どの区間が遅いか」に</text>\n<text x=\"340\" y=\"176\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">Four Golden Signals（まずこの4つを監視）</text>\n<rect x=\"15\" y=\"192\" width=\"155\" height=\"66\" fill=\"#222226\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"92\" y=\"220\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">レイテンシ</text><text x=\"92\" y=\"240\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">応答にかかる時間</text>\n<rect x=\"182\" y=\"192\" width=\"155\" height=\"66\" fill=\"#222226\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"260\" y=\"220\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">トラフィック</text><text x=\"260\" y=\"240\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">需要の量（req/s 等）</text>\n<rect x=\"349\" y=\"192\" width=\"155\" height=\"66\" fill=\"#222226\" stroke=\"#2a2a2e\" rx=\"8\"/><text x=\"427\" y=\"220\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">エラー</text><text x=\"427\" y=\"240\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">失敗率（5xx 等）</text>\n<rect x=\"516\" y=\"192\" width=\"155\" height=\"66\" fill=\"#222226\" stroke=\"#e5484d\" rx=\"8\"/><text x=\"594\" y=\"220\" fill=\"#f2f2f3\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">飽和度</text><text x=\"594\" y=\"240\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">リソースの逼迫具合</text>\n<text x=\"340\" y=\"290\" fill=\"#a1a1aa\" font-size=\"11\" text-anchor=\"middle\">コストは Golden Signals には含まれない</text>\n</svg>",
+  "questions": [
+    {
+      "q": "アラートに向いているのは主にどれ？",
+      "choices": [
+        "全リクエストの詳細ログ",
+        "メトリクス（集計された数値の時系列）",
+        "ソースコード",
+        "設定ファイルの差分"
+      ],
+      "answer": 1,
+      "why": "アラートは「率や量の異常」を継続監視する仕事。メトリクスは安価に長期保持でき閾値判定に向く。ログは原因調査用。"
+    },
+    {
+      "q": "メトリクスのカーディナリティ爆発が起きる典型例は？",
+      "choices": [
+        "CPU使用率を1分間隔で取る",
+        "ラベルにユーザーIDやリクエストIDなど値の種類が無数にあるものを含める",
+        "ホスト名をラベルに入れる",
+        "メトリクス名を英語にする"
+      ],
+      "answer": 1,
+      "why": "ラベルの組み合わせごとに時系列が増える。高カーディナリティな値はログやトレースに持たせるのが定石。"
+    },
+    {
+      "q": "構造化ログ（JSONログ）の利点は？",
+      "choices": [
+        "人間が読みやすくなることだけ",
+        "フィールド単位で検索・集計でき、機械処理に向く",
+        "容量が必ず減る",
+        "自動で暗号化される"
+      ],
+      "answer": 1,
+      "why": "level、request_id、user_idなどをフィールド化しておくと、障害時に「このリクエストの全ログ」を一瞬で引ける。"
+    },
+    {
+      "q": "分散トレーシングでリクエストを跨いで辿れるのは何のおかげ？",
+      "choices": [
+        "全サービスで同じ言語を使う",
+        "trace_id をサービス間の呼び出しで伝播させる",
+        "時刻を全サーバで同期するだけ",
+        "ログを1か所に集める"
+      ],
+      "answer": 1,
+      "why": "trace_idとspanの親子関係で1リクエストの経路図が描ける。「どの区間が遅いか」の特定に使う。"
+    },
+    {
+      "q": "「Four Golden Signals」に含まれないのは？",
+      "choices": [
+        "レイテンシ",
+        "トラフィック",
+        "エラー",
+        "コスト"
+      ],
+      "answer": 3,
+      "why": "レイテンシ、トラフィック、エラー、サチュレーション（飽和度）の4つ。まずこの4つを押さえるのがSREの基本。"
+    }
+  ]
+}

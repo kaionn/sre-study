@@ -1,0 +1,140 @@
+name: Daily quiz (generate, validate, deploy)
+
+# 毎朝 1 日分のクイズを足す。job を 3 つに分け、書き込みできる権限を生成役から離す。
+# - generate: 生成役（claude-code-action）が、その日の JSON を 1 ファイルだけ書く。権限は読み取りだけ。
+# - publish:  main を新しく checkout し、受け取った 1 ファイルを確かめてから main へ push する。
+# - deploy:   push した時だけ、deploy-site.yml を呼んで Cloudflare へ載せる。
+# 生成役の許可モードは dontAsk（許可一覧に無い道具は拒否）にし、Bash と Web の道具は渡さない。git push の禁止を言い回しで抜けられるのと、
+# 外から読んだ文章に操られる入口・外へ送る出口を無くすため。
+# 認証は repo secret の CLAUDE_CODE_OAUTH_TOKEN（`claude setup-token` で作る）。
+
+on:
+  schedule:
+    - cron: '47 21 * * *' # 毎日 21:47 UTC = 06:47 JST（姉妹サイトの 21:00・21:23 とずらす）
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-quiz
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      skip: ${{ steps.brief.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Decide the next day
+        id: brief
+        # 日付は JST。今日の分がもうあれば skip=true になり、後ろの段は何もしない。
+        run: python3 scripts/next_day.py --write-brief .daily-brief.json --github-output "$GITHUB_OUTPUT"
+
+      - name: Check that the generation secret is set
+        if: steps.brief.outputs.skip != 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::error::repo secret CLAUDE_CODE_OAUTH_TOKEN が未設定"
+            exit 1
+          fi
+
+      - name: Generate the day with Claude Code
+        if: steps.brief.outputs.skip != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # 渡さないと action が書き込みできるトークンを自分で取る。この job の読み取りだけのトークンを使わせる。
+          github_token: ${{ github.token }}
+          prompt: "Read prompts/daily-quiz.md and follow its instructions exactly. The repository root is the current working directory."
+          claude_args: |
+            --model claude-opus-5-6
+            --permission-mode dontAsk
+            --allowedTools "Read,Write,Edit,Glob,Grep"
+            --disallowedTools "Bash,WebSearch,WebFetch,Agent,Task,Workflow"
+
+      - name: Validate before keeping the file as an artifact
+        if: steps.brief.outputs.skip != 'true'
+        # 成果物は公開 repo に残る。検査に落ちるものは残さない。権限のある検査は publish でもう一度行う。
+        run: python3 scripts/validate_quizzes.py
+
+      - name: Hand over only the expected file
+        if: steps.brief.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-day
+          path: ${{ steps.brief.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: generate
+    if: needs.generate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      pushed: ${{ steps.push.outputs.pushed }}
+    steps:
+      # generate の作業ディレクトリは引き継がない。検査と組み立ては main にあるスクリプトで行う。
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: new-day
+          path: ${{ runner.temp }}/incoming
+
+      - name: Accept the day (re-decides day, date and kind here)
+        run: python3 scripts/accept_day.py --incoming "$RUNNER_TEMP/incoming" --commit-message-file "$RUNNER_TEMP/commit-message.txt"
+
+      - name: Validate all days
+        run: python3 scripts/validate_quizzes.py
+
+      - name: Rebuild quizzes.js
+        run: python3 scripts/build_quizzes.py
+
+      - name: Unit tests (the same gate as deploy, before push)
+        run: python3 -m unittest discover -s tests -t .
+
+      - name: Commit and push
+        id: push
+        run: |
+          set -euo pipefail
+          NEW=$(git ls-files --others --exclude-standard)
+          MODIFIED=$(git diff --name-only)
+          # 変わってよいのは、足した 1 日分と、作り直した quizzes.js だけ。
+          if ! [[ "$NEW" =~ ^data/days/day-[0-9]+\.json$ ]] || [ "$MODIFIED" != "quizzes.js" ]; then
+            echo "::error::想定外の変更がある"
+            git status --porcelain
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$NEW" quizzes.js
+          git commit -F "$RUNNER_TEMP/commit-message.txt"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.pushed == 'true'
+    # GITHUB_TOKEN の push はほかの workflow を起動しないので、ここから呼ぶ。
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-site.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
