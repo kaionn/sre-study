@@ -41,8 +41,8 @@ def accept(incoming: Path, days_dir: Path, today: str, curriculum_text: str) -> 
         raise AcceptError(f"{expected} が大きすぎる（{source.stat().st_size} バイト）")
     try:
         day = json.loads(source.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as e:
-        raise AcceptError(f"{expected} が JSON として読めない（{e}）") from e
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as e:
+        raise AcceptError(f"{expected} が JSON として読めない（{type(e).__name__}: {str(e)[:200]}）") from e
     if not isinstance(day, dict):
         raise AcceptError(f"{expected} がオブジェクトではない")
     if day.get("day") != brief["day"] or type(day.get("day")) is not int:
@@ -56,7 +56,12 @@ def accept(incoming: Path, days_dir: Path, today: str, curriculum_text: str) -> 
     target = days_dir / expected
     if target.exists():
         raise AcceptError(f"{target} がもうある")
-    target.write_text(quizlib.dump_day(day), encoding="utf-8")
+    # 書く前に UTF-8 にできるかを見る。片割れのサロゲートがあると、空のファイルを残して落ちるため。
+    try:
+        data = quizlib.dump_day(day).encode("utf-8")
+    except (UnicodeEncodeError, RecursionError) as e:
+        raise AcceptError(f"{expected} を書き出せない（{type(e).__name__}）") from e
+    target.write_bytes(data)
     return target, day
 
 

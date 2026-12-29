@@ -43,7 +43,7 @@ Web アプリは書けるが、インフラの中の動きはこれから学ぶ�
 ## 決まり（検査で機械的に確かめられ、違反すると公開されない）
 
 - `theme`: 通常回は「分野：その日の主題」の形（60 文字まで）。週次シナリオは必ず `週次シナリオ：` で始め、通常回はこの語で始めない。
-- 文字の欄（`theme`、`intro`、`q`、`choices`、`why`）に `<` と `>` を使わない。HTML もマークダウンも書かない。比較は「未満」「より大きい」「以上」と言葉で書く。
+- 文字の欄（`theme`、`intro`、`q`、`choices`、`why`）に `<` と `>` を使わない。HTML もマークダウンも書かない。`&amp;` `&lt;` `&#45;` のような `&` で始まる文字参照も書かない（`A & B` はそのまま書ける）。比較は「未満」「より大きい」「以上」と言葉で書く。
 - 長さ: `intro` 400 文字まで、`q` 300 文字まで、選択肢 200 文字まで、`why` 400 文字まで。
 - 1 問の中で選択肢を重複させない。過去の日と同じ問題文を出さない。
 - 正解の位置を 5 問でばらけさせる（0〜3 をなるべく均等に。5 問とも同じ位置は不可）。正解だけが長い・詳しい、という偏りも避ける。
@@ -52,9 +52,10 @@ Web アプリは書けるが、インフラの中の動きはこれから学ぶ�
   - 使える要素: `svg` `defs` `marker` `g` `path` `rect` `line` `circle` `ellipse` `polygon` `polyline` `text` `tspan`。これ以外（`a`、`image`、`use`、`style`、`title`、`foreignObject`、`script`、アニメーションなど）は使わない。
   - 使える属性: 位置と大きさ（`x` `y` `x1` `y1` `x2` `y2` `cx` `cy` `r` `rx` `ry` `dx` `dy` `width` `height` `d` `points` `transform` `viewBox`）、見た目（`fill` `stroke` `stroke-width` `stroke-dasharray` `stroke-linecap` `stroke-linejoin` `opacity` `fill-opacity` `stroke-opacity`）、文字（`font-family` `font-size` `font-weight` `font-style` `text-anchor` `dominant-baseline` `letter-spacing`）、矢印（`id` `marker-start` `marker-mid` `marker-end` `markerWidth` `markerHeight` `markerUnits` `refX` `refY` `orient`）、`role` `aria-label`。`style`、`class`、`href`、`on...` は使わない。
   - `fill` と `stroke` は色（`#1d1d21` の形か色の名前）か `none` だけ。グラデーションやパターンは使わない。
-  - 矢印は `marker-end="url(#ah)"` の形で、同じ図の中で定義した `id` を指す。
-  - コメント（`<!-- -->`）を書かない。図の中の文字は `text` か `tspan` の中だけに書き、`<` `>` `&` は `&lt;` `&gt;` `&amp;` と書く。
+  - 矢印は `marker-end="url(#ah)"` の形で、同じ図の中で定義した `id` を指す。`id` は `ah` で始まる英数字とハイフンだけにする（`ah`、`ah2`、`ah-red`）。ほかの名前は、画面の部品の `id` と重なって採点を壊すので検査で落ちる。
+  - コメント（`<!-- -->`）を書かない。図の中の文字は `text` か `tspan` の中だけに書き（`text` の中なら `tspan` の後ろに続けてよい）、`<` `>` `&` は `&lt;` `&gt;` `&amp;` と書く。
   - 色は画面に合わせる: 背景は塗らない。箱は `fill="#1d1d21" stroke="#2a2a2e"`、文字は `#f2f2f3`、補足の文字と線は `#a1a1aa`、強調と異常は `#e5484d`、正常は `#46a758`。
+  - 根の `svg` には `viewBox` を必ず付け、`transform` は付けない。`viewBox` は `0 0 幅 高さ` の形で、幅と高さは 50〜4000、高さは幅の 3 倍まで、幅は高さの 10 倍までにする。
   - 幅 680 の `viewBox` で、スマホの幅でも読める文字の大きさ（11 以上）にする。文字が箱からはみ出さないよう、1 行を短くする。
 
 ## 中身の質
@@ -72,7 +73,8 @@ Web アプリは書けるが、インフラの中の動きはこれから学ぶ�
 - [ ] `kind` が `scenario` なら `theme` が `週次シナリオ：` で始まり、`lesson` なら始まらない
 - [ ] `questions` が 5 問、各 `choices` が 4 つ、`answer` が 0〜3 の整数
 - [ ] 正解の位置が 5 問でばらけている
-- [ ] 文字の欄に `<` `>` が無い
+- [ ] 文字の欄に `<` `>` と、`&` で始まる文字参照が無い
+- [ ] 図の `id` が `ah` で始まり、根の `svg` に `viewBox` があって `transform` が無い
 - [ ] 図が上の要素と属性だけでできていて、コメントが無い
 - [ ] 書いたのは `file` の 1 ファイルだけ
 - [ ] JSON として正しい（末尾のカンマ、引用符の閉じ忘れ、図の中の `"` の `\"` を確かめる）

@@ -46,8 +46,12 @@ class BriefTest(unittest.TestCase):
         write_days(self.tmp, make_days(count, start="2026-01-01"))
         return next_day.compute_brief(self.tmp, today, CURRICULUM_TEXT)
 
-    def test_real_data_continues_at_day_8(self):
-        brief = next_day.compute_brief(quizlib.DAYS_DIR, "2026-12-27", CURRICULUM_TEXT)
+    def test_first_seven_real_days_continue_at_day_8(self):
+        # 実データは毎日増える。先頭 7 日分だけを写して確かめる。
+        days, _ = quizlib.load_days(quizlib.DAYS_DIR)
+        first_seven = self.tmp / "first-seven"
+        write_days(first_seven, days[:7])
+        brief = next_day.compute_brief(first_seven, "2026-12-27", CURRICULUM_TEXT)
         self.assertEqual((brief["day"], brief["week"], brief["position"], brief["kind"]), (8, 2, 1, "lesson"))
         self.assertEqual(brief["theme_hint"], "Linux応用（systemd・障害切り分け）")
         self.assertEqual(brief["file"], "data/days/day-008.json")

@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import quizlib  # noqa: E402
 
-SVG = '<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">%s</svg>'
+SVG = '<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">%s</svg>'
 
 
 def make_day(day: int, date: str, theme: str | None = None, answers=(0, 1, 2, 3, 0)) -> dict:
@@ -20,6 +20,7 @@ def make_day(day: int, date: str, theme: str | None = None, answers=(0, 1, 2, 3,
         "date": date,
         "theme": theme,
         "intro": f"Day {day} の解説。",
+        "diagram": SVG % "",
         "questions": [
             {
                 "q": f"Day {day} の問題 {i + 1}",

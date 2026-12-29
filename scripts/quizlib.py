@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import datetime
+import html
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -28,8 +29,9 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_LEN = {"theme": 60, "intro": 400, "q": 300, "choice": 200, "why": 400}
 MAX_DIAGRAM_LEN = 20000
 
-DAY_KEYS_REQUIRED = {"day", "date", "theme", "intro", "questions"}
-DAY_KEYS_OPTIONAL = {"diagram"}
+# 図も必須。既存の日には全部あり、画面のテストも図がある前提で読む。
+DAY_KEYS_REQUIRED = {"day", "date", "theme", "intro", "diagram", "questions"}
+DAY_KEYS_OPTIONAL: set[str] = set()
 QUESTION_KEYS = {"q", "choices", "answer", "why"}
 
 SVG_NS = "http://www.w3.org/2000/svg"
@@ -51,8 +53,13 @@ SVG_ATTRS = SVG_COLOR_ATTRS | SVG_MARKER_REF_ATTRS | {
     "markerUnits", "refX", "refY", "orient",
 }
 COLOR_RE = re.compile(r"^(none|currentColor|#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$")
-MARKER_REF_RE = re.compile(r"^url\(#([A-Za-z][\w-]*)\)$")
-ID_RE = re.compile(r"^[A-Za-z][\w-]*$")
+# 図の id は ah で始まる名前だけ。画面の id（grade、score、q0、tab-list など）と重なると、
+# 画面が getElementById で図の要素を先に拾い、採点が動かなくなる。
+MARKER_REF_RE = re.compile(r"^url\(#(ah[0-9A-Za-z-]{0,20})\)$")
+ID_RE = re.compile(r"^ah[0-9A-Za-z-]{0,20}$")
+# 根の svg の viewBox。極端な縦横比でページを引き伸ばせないようにする。
+VIEWBOX_MIN, VIEWBOX_MAX = 50, 4000
+VIEWBOX_MAX_TALL, VIEWBOX_MAX_WIDE = 3, 10
 TRANSFORM_RE = re.compile(r"^[a-zA-Z0-9\s,.()+-]*$")
 PREFIXED_TAG_RE = re.compile(r"</?[^\s<>/=\"']*:")
 SECRET_RE = re.compile(r"sk-ant-[A-Za-z0-9]")
@@ -99,6 +106,9 @@ def _check_text(where: str, value: object, limit: int, errors: list[str]) -> boo
     # 画面は innerHTML で差し込む。文字の欄にタグを入れさせない。
     if "<" in value or ">" in value:
         errors.append(f"{where}: < と > は使えない")
+    # 画面は HTML として読むので、&copy や &#45; は別の文字に変わる。トークンの検査も抜けられる。
+    if html.unescape(value) != value:
+        errors.append(f"{where}: & で始まる文字参照（&amp; や &#45; など）は使えない")
     if SECRET_RE.search(value):
         errors.append(f"{where}: トークンの形の文字列がある")
     return True
@@ -122,7 +132,7 @@ def check_diagram(where: str, value: object) -> list[str]:
         errors.append(f"{where}: コメント・CDATA・DOCTYPE・処理命令は使えない")
     if PREFIXED_TAG_RE.search(raw):
         errors.append(f"{where}: 名前空間の接頭辞が付いた要素は使えない")
-    if SECRET_RE.search(raw):
+    if SECRET_RE.search(raw) or SECRET_RE.search(html.unescape(raw)):
         errors.append(f"{where}: トークンの形の文字列がある")
     if errors:
         return errors
@@ -132,6 +142,8 @@ def check_diagram(where: str, value: object) -> list[str]:
         return [f"{where}: XML として読めない（{e}）"]
     ids: set[str] = set()
     refs: list[str] = []
+    parents = {child: parent for parent in root.iter() for child in parent}
+    errors.extend(_check_viewbox(where, root.get("viewBox")))
     for el in root.iter():
         ns, _, name = el.tag.rpartition("}")
         if ns != "{" + SVG_NS or name not in SVG_ELEMENTS:
@@ -157,19 +169,41 @@ def check_diagram(where: str, value: object) -> list[str]:
                 if ID_RE.match(val):
                     ids.add(val)
                 else:
-                    errors.append(f"{where}: id の形が違う（{val!r}）")
+                    errors.append(f"{where}: id は ah で始まる英数字とハイフンだけ（{val!r}）")
             elif attr == "transform":
-                if not TRANSFORM_RE.match(val):
+                # 根の svg の transform は枠の外まで効き、画面全体を覆える。
+                if el is root:
+                    errors.append(f"{where}: 根の svg に transform は使えない")
+                elif not TRANSFORM_RE.match(val):
                     errors.append(f"{where}: transform に使えない文字がある（{val!r}）")
             elif attr != "aria-label" and ("\\" in val or "(" in val or ")" in val):
                 errors.append(f"{where}: {attr} に括弧とバックスラッシュは使えない（{val!r}）")
         tail = (el.tail or "").strip()
-        if tail:
+        parent = parents.get(el)
+        parent_name = parent.tag.rpartition("}")[2] if parent is not None else ""
+        # text の中で tspan の後ろに続く文字は、text の文字として許す。
+        if tail and parent_name not in SVG_TEXT_ELEMENTS:
             errors.append(f"{where}: 要素の外に文字がある（{tail[:20]!r}）")
     for ref in refs:
         if ref not in ids:
             errors.append(f"{where}: url(#{ref}) の指す id が図の中に無い")
     return errors
+
+
+def _check_viewbox(where: str, value: str | None) -> list[str]:
+    if value is None:
+        return [f"{where}: 根の svg に viewBox が要る"]
+    parts = value.replace(",", " ").split()
+    if len(parts) != 4 or not all(re.fullmatch(r"\d+(\.\d+)?", p) for p in parts):
+        return [f"{where}: viewBox は 0 以上の数 4 つ（{value!r}）"]
+    min_x, min_y, width, height = (float(p) for p in parts)
+    if min_x != 0 or min_y != 0:
+        return [f"{where}: viewBox は 0 0 で始める（{value!r}）"]
+    if not (VIEWBOX_MIN <= width <= VIEWBOX_MAX and VIEWBOX_MIN <= height <= VIEWBOX_MAX):
+        return [f"{where}: viewBox の幅と高さは {VIEWBOX_MIN}〜{VIEWBOX_MAX}（{value!r}）"]
+    if height > width * VIEWBOX_MAX_TALL or width > height * VIEWBOX_MAX_WIDE:
+        return [f"{where}: viewBox の縦横比が極端（{value!r}）"]
+    return []
 
 
 def validate_days(days: list[tuple[str, object]]) -> list[str]:
@@ -220,8 +254,7 @@ def validate_days(days: list[tuple[str, object]]) -> list[str]:
             if index % 7 != 0 and is_scenario:
                 errors.append(f"{name}: 週次シナリオは 7 の倍数の日だけ")
         _check_text(f"{name} intro", day["intro"], MAX_LEN["intro"], errors)
-        if "diagram" in day:
-            errors.extend(check_diagram(f"{name} diagram", day["diagram"]))
+        errors.extend(check_diagram(f"{name} diagram", day["diagram"]))
 
         questions = day["questions"]
         if not isinstance(questions, list) or len(questions) != QUESTIONS_PER_DAY:
@@ -305,6 +338,8 @@ def check_curriculum(weeks: dict[int, list[str]], phases: dict[int, list[str]]) 
     errors: list[str] = []
     if not weeks:
         errors.append("CURRICULUM.md: 週の表が読めない")
+    elif sorted(weeks) != [1, 2, 3, 4]:
+        errors.append(f"CURRICULUM.md: 週の表は Week 1〜4 の 4 行のはず（読めた週: {sorted(weeks)}）")
     for week, themes in sorted(weeks.items()):
         if len(themes) != 7:
             errors.append(f"CURRICULUM.md: Week {week} のテーマが 7 件ではない（{len(themes)} 件）")

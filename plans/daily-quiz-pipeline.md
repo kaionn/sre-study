@@ -94,15 +94,16 @@ README は「毎朝、その日のテーマのミニ解説とクイズ5問が追
 - [A8] medium adopt: 反映の job が日番号・日付・種類を自分で確かめていない / 検査の項目に次の日の決定との照合が無いことを確認した #input-validation
 - [A9] low adopt: url() の大文字や CSS エスケープの扱いが決まっていない / 属性の値を完全一致の許可にする #input-validation
 - [A10] low adopt: workflow_call の secret の受け渡しが書かれていない / 姉妹サイトのワークフローが明示して渡していることを確認した #workflow-trigger
-- [R1] high defer: 実データが Day 7 で終わる前提のテストがあり、Day 8 が main に入ると単体テストが落ちてデプロイが止まる / 3 時間の打ち切りで未修正。先頭 7 日分を一時ディレクトリへ写して試す形に直す #test-fixture
-- [R2] medium defer: 図の無い日が検査を通り、テストだけが落ちる / 3 時間の打ち切りで未修正。図を必須キーにする #input-validation
-- [R3] medium defer: 図の id が画面の id と重なると採点が動かない / 3 時間の打ち切りで未修正。id を marker だけに限る #input-validation
-- [R4] medium defer: action が既定で auto の許可モードを足すため、道具の許可一覧が厳密な境界にならない / 3 時間の打ち切りで未修正。許可モードと道具の一覧を明示する #permission-boundary
-- [R5] medium defer: 根の svg の transform や極端な viewBox で画面全体を覆える / 3 時間の打ち切りで未修正。根の属性と viewBox の値を絞る #input-validation
-- [R6] medium defer: text の中で tspan の後ろに続く文字が検査で落ち、prompt の説明と食い違う / 3 時間の打ち切りで未修正 #input-validation
-- [R7] low defer: カリキュラムの週の行が欠けても検査を通り、次の日の決定が例外で落ちる / 3 時間の打ち切りで未修正 #parse-rule
-- [R8] low defer: 片割れのサロゲートや深い入れ子の JSON で受け入れの検査が例外のまま落ちる / 3 時間の打ち切りで未修正 #input-validation
-- [R9] low defer: 文字の欄の & が文字参照として読まれ、別の文字に化ける / 3 時間の打ち切りで未修正 #input-validation
-- [R10] low defer: ワークフローのテストが、権限を緩める引数や起動条件の追加を見逃す / 3 時間の打ち切りで未修正 #test-fixture
-- [R11] low defer: /index.html の応答が 200 から 307 に変わる / 3 時間の打ち切りで未修正。PR の説明に書く #doc-contract
-- [R12] low defer: push の後にデプロイだけ失敗した時の復旧手順が文書に無い / 3 時間の打ち切りで未修正 #doc-contract
+- [R1] high adopt: 実データが Day 7 で終わる前提のテストがあり、Day 8 が main に入ると単体テストが落ちてデプロイが止まる / 先頭 7 日分を写して試す形に直し、1 日足した写しで全テストを回す `tests/test_after_new_day.py` を足した。反映の job も push の前に単体テストを回す #test-fixture
+- [R2] medium adopt: 図の無い日が検査を通り、テストだけが落ちる / 図を必須キーにした #input-validation
+- [R3] medium adopt: 図の id が画面の id と重なると採点が動かない / id を ah で始まる名前だけに絞り、`index.html` の id が全部拒否されることをテストで確かめた #input-validation
+- [R4] medium adopt: action が既定で auto の許可モードを足すため、道具の許可一覧が厳密な境界にならない / 許可モード dontAsk を明示した。手元の試しでサブエージェントの道具が通ったので、禁止の一覧にも足した #permission-boundary
+- [R5] low adopt: 根の svg の transform や極端な viewBox が検査を通る / 根の transform を禁じ、viewBox の形・大きさ・縦横比に範囲を付けた #input-validation
+- [R6] medium adopt: text の中で tspan の後ろに続く文字が検査で落ち、prompt の説明と食い違う / 親が text か tspan の時だけ許した #input-validation
+- [R7] low adopt: カリキュラムの週の行が欠けても検査を通り、次の日の決定が例外で落ちる / 週が 1〜4 そろっていることを検査に足した #parse-rule
+- [R8] low adopt: 片割れのサロゲートや深い入れ子の JSON で受け入れの検査が例外のまま落ちる / 受け入れのエラーに変え、空のファイルを残さないようにした #input-validation
+- [R9] low adopt: 文字の欄の & が文字参照として読まれ、別の文字に化ける / 文字参照として読まれる書き方を検査で落とす（画面の `index.html` は変えていない） #input-validation
+- [R10] low adopt: ワークフローのテストが、権限を緩める引数や起動条件の追加を見逃す / 起動条件・権限・claude_args を期待値との一致で比べる形にし、見逃していた 4 つの書き足しが落ちることを写しで確かめた #test-fixture
+- [R11] low defer: /index.html の応答が 200 から 307 に変わる / 不具合ではないので PR の説明に書く #doc-contract
+- [R12] low adopt: push の後にデプロイだけ失敗した時の復旧手順が文書に無い / `CLAUDE.md` に手順を足した #doc-contract
+- [R13] low adopt: トークンの形の検査を文字参照で抜けられる / 文字参照を解いた文字列も調べ、成果物として残す前にも検査を回す #input-validation

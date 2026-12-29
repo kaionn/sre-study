@@ -22,6 +22,69 @@ def code_lines(block: str) -> str:
     return "\n".join(line for line in block.splitlines() if not line.lstrip().startswith("#"))
 
 
+def triggers_of(name: str) -> list[str]:
+    """on: の直下にある起動条件の名前。"""
+    text = (WORKFLOWS / name).read_text(encoding="utf-8")
+    block = re.search(r"^on:\n((?:(?: .*)?\n)*)", text, flags=re.M).group(1)
+    return re.findall(r"^  ([A-Za-z_]+):", block, flags=re.M)
+
+
+def permissions_of(name: str) -> list[tuple[str, str, str]]:
+    """permissions の全部の出どころを、（字下げ、同じ行の値、下の塊）で返す。"""
+    text = code_lines((WORKFLOWS / name).read_text(encoding="utf-8")) + "\n"
+    found = re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, flags=re.M)
+    assert len(found) == text.count("permissions"), "permissions の書き方に読めない形がある"
+    return found
+
+
+def claude_args_of(job: str) -> list[str]:
+    block = re.search(r"^( *)claude_args: \|\n((?:\1 +.*\n)*)", job + "\n", flags=re.M).group(2)
+    return [line.strip() for line in block.splitlines()]
+
+
+class ExactShapeTest(unittest.TestCase):
+    """権限を広げる書き足しを見逃さないよう、期待値との一致で比べる。"""
+
+    def test_triggers(self):
+        self.assertEqual(triggers_of("daily-quiz.yml"), ["schedule", "workflow_dispatch"])
+        self.assertEqual(triggers_of("deploy-site.yml"), ["push", "workflow_call", "workflow_dispatch"])
+        self.assertEqual(triggers_of("validate.yml"), ["pull_request", "push"])
+        for name in ("daily-quiz.yml", "deploy-site.yml", "validate.yml"):
+            text = (WORKFLOWS / name).read_text(encoding="utf-8")
+            self.assertEqual(text.count("\non:\n"), 1, name)
+            self.assertNotIn("pull_request_target", text, name)
+            self.assertNotIn("workflow_run", text, name)
+
+    def test_permissions(self):
+        self.assertEqual(permissions_of("daily-quiz.yml"), [
+            ("", " {}", ""),
+            ("    ", "", "      contents: read\n"),
+            ("    ", "", "      contents: write\n"),
+            ("    ", "", "      contents: read\n"),
+        ])
+        self.assertEqual(permissions_of("deploy-site.yml"), [("", "", "  contents: read\n")])
+        self.assertEqual(permissions_of("validate.yml"), [("", "", "  contents: read\n")])
+
+    def test_claude_args(self):
+        job = code_lines(jobs_of("daily-quiz.yml")["generate"])
+        self.assertEqual(claude_args_of(job), [
+            "--model claude-opus-5-6",
+            "--permission-mode dontAsk",
+            '--allowedTools "Read,Write,Edit,Glob,Grep"',
+            '--disallowedTools "Bash,WebSearch,WebFetch,Agent,Task,Workflow"',
+        ])
+        self.assertEqual(job.count("claude_args"), 1)
+        self.assertEqual(job.count("--permission-mode"), 1)
+        self.assertEqual(job.count("--allowedTools"), 1)
+        self.assertNotIn("skip-permissions", job)
+        self.assertNotIn("settings", job)
+
+    def test_only_one_action_step_gets_secrets_in_generate(self):
+        job = code_lines(jobs_of("daily-quiz.yml")["generate"])
+        self.assertEqual(job.count("secrets."), 2)
+        self.assertEqual(job.count("secrets.CLAUDE_CODE_OAUTH_TOKEN"), 2)
+
+
 class DailyQuizWorkflowTest(unittest.TestCase):
     def setUp(self):
         self.text = (WORKFLOWS / "daily-quiz.yml").read_text(encoding="utf-8")
@@ -54,6 +117,9 @@ class DailyQuizWorkflowTest(unittest.TestCase):
     def test_generate_hands_over_one_file_decided_before_generation(self):
         job = self.jobs["generate"]
         self.assertLess(job.index("scripts/next_day.py"), job.index("claude-code-action"))
+        # 成果物として残す前に検査する。
+        self.assertLess(job.index("claude-code-action"), job.index("scripts/validate_quizzes.py"))
+        self.assertLess(job.index("scripts/validate_quizzes.py"), job.index("actions/upload-artifact@v4"))
         self.assertIn("path: ${{ steps.brief.outputs.file }}", job)
 
     def test_publish_checks_before_push(self):
@@ -68,6 +134,7 @@ class DailyQuizWorkflowTest(unittest.TestCase):
             job.index("scripts/accept_day.py"),
             job.index("scripts/validate_quizzes.py"),
             job.index("scripts/build_quizzes.py"),
+            job.index("unittest discover"),
             job.index("git push"),
         ]
         self.assertEqual(order, sorted(order))
